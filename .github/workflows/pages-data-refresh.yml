@@ -12,6 +12,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  issues: write # signalement des problèmes d'événements (issue relayée sur Slack)
 
 concurrency:
   group: pages-data-refresh
@@ -27,6 +28,7 @@ jobs:
       equipment_changed: ${{ steps.diff.outputs.equipment_changed }}
       tutorials_changed: ${{ steps.diff.outputs.tutorials_changed }}
       source_changed: ${{ steps.source_changes.outputs.source_changed }}
+      slides_due: ${{ steps.source_changes.outputs.slides_due }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -56,6 +58,17 @@ jobs:
           NOTION_TUTORIALS_FR_DB_ID: ${{ secrets.NOTION_TUTORIALS_FR_DB_ID }}
           NOTION_SOFTWARE_FR_DB_ID: ${{ secrets.NOTION_SOFTWARE_FR_DB_ID }}
 
+      - name: Generate display slides
+        id: slides
+        continue-on-error: true
+        run: npm run slides -- --events=${{ runner.temp }}/pages-build/data/events.json --out=${{ runner.temp }}/slides
+
+      - name: Report event problems
+        if: steps.slides.outcome == 'success'
+        run: node tools/slides/notify.js ${{ runner.temp }}/slides
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
       - name: Detect data changes
         id: diff
         run: npm run events:diff -- --new-file=${{ runner.temp }}/pages-build/data/events.json --new-popup-file=${{ runner.temp }}/pages-build/data/popup.json --new-courses-file=${{ runner.temp }}/pages-build/data/courses.json --new-equipment-file=${{ runner.temp }}/pages-build/data/equipment.json --new-tutorials-file=${{ runner.temp }}/pages-build/data/tutorials.json
@@ -68,6 +81,13 @@ jobs:
           else
             echo "source_changed=false" >> "$GITHUB_OUTPUT"
           fi
+          # Les slides d'affichage dynamique dépendent de la date : on republie à chaque exécution,
+          # même sans changement de données.
+          if [ "${{ steps.slides.outcome }}" = "success" ]; then
+            echo "slides_due=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "slides_due=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Build Pages artifact
         if: steps.diff.outputs.changed == 'true' ||
@@ -75,8 +95,11 @@ jobs:
           steps.diff.outputs.courses_changed == 'true' ||
           steps.diff.outputs.equipment_changed == 'true' ||
           steps.diff.outputs.tutorials_changed == 'true' ||
-          steps.source_changes.outputs.source_changed == 'true'
-        run: npm run build:pages
+          steps.source_changes.outputs.source_changed == 'true' ||
+          steps.source_changes.outputs.slides_due == 'true'
+        run: |
+          npm run build:pages
+          if [ -d "${{ runner.temp }}/slides" ]; then cp -R "${{ runner.temp }}/slides" "${{ runner.temp }}/pages-artifact/slides"; fi
         env:
           BUILD_DIR: ${{ runner.temp }}/pages-artifact
           SOURCE_EVENTS_PATH: ${{ runner.temp }}/pages-build/data/events.json
@@ -96,7 +119,8 @@ jobs:
           steps.diff.outputs.courses_changed == 'true' ||
           steps.diff.outputs.equipment_changed == 'true' ||
           steps.diff.outputs.tutorials_changed == 'true' ||
-          steps.source_changes.outputs.source_changed == 'true'
+          steps.source_changes.outputs.source_changed == 'true' ||
+          steps.source_changes.outputs.slides_due == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/pages-artifact
@@ -107,7 +131,8 @@ jobs:
           steps.diff.outputs.courses_changed != 'true' &&
           steps.diff.outputs.equipment_changed != 'true' &&
           steps.diff.outputs.tutorials_changed != 'true' &&
-          steps.source_changes.outputs.source_changed != 'true'
+          steps.source_changes.outputs.source_changed != 'true' &&
+          steps.source_changes.outputs.slides_due != 'true'
         run: echo "No changes detected. Skipping artifact upload and deploy."
 
   deploy:
@@ -117,7 +142,8 @@ jobs:
       needs.build.outputs.courses_changed == 'true' ||
       needs.build.outputs.equipment_changed == 'true' ||
       needs.build.outputs.tutorials_changed == 'true' ||
-      needs.build.outputs.source_changed == 'true'
+      needs.build.outputs.source_changed == 'true' ||
+      needs.build.outputs.slides_due == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

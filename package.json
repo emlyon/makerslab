@@ -14,12 +14,18 @@
     "build": "npm run fetch:all && npm run build:pages",
     "serve": "live-server build",
     "gen-makersboard-data": "node workshops-data/generate-makersboard-html.js",
-    "gen-events-ics": "node workshops-data/generate-ics.js"
+    "gen-events-ics": "node workshops-data/generate-ics.js",
+    "slides": "node tools/slides/generate.js",
+    "conteneurs": "node tools/slides/conteneurs.js"
   },
   "dependencies": {
     "@notionhq/client": "^5.22.0",
+    "@resvg/resvg-js": "^2.6.2",
     "fuse.js": "^7.5.0",
-    "node-fetch": "^3.3.2"
+    "node-fetch": "^3.3.2",
+    "opentype.js": "^2.0.2",
+    "polygon-clipping": "^0.15.7",
+    "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "dotenv": "^17.4.2",
