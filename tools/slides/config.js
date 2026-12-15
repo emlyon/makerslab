@@ -202,6 +202,11 @@ module.exports = {
     }
   ],
 
+  // Sommaire sans événement à venir (aujourd'hui, cette semaine à partir d'aujourd'hui, semaine prochaine) :
+  // 'skip' = pas de fichier (les annonces permanentes occupent l'écran), 'next' = « Pas d'atelier » + prochain rendez-vous.
+  emptySummary: 'skip',
+
+
   // Emplacement sans événement : 'skip' = aucun fichier (NovoDS ne trouve rien et passe à la suite),
   // 'summary' = copie du sommaire de la séquence (si NovoDS affichait une erreur sur une 404).
   emptySlot: 'skip',
