@@ -23,6 +23,9 @@ Ouvrir `build/slides/index.html` pour voir toutes les slides d'un coup d'œil.
 
 ## Ce qui est produit
 
+Code couleur : rose = aujourd'hui, bleu = cette semaine, pistache = semaine prochaine, pêche = Brown Bag,
+lilas = ateliers permanents, fond neutre du makers' lab (#000063 à 10 %) = vues thématiques.
+
 URLs stables pour NovoDS : chaque séquence a sa couleur (rose, bleu, pistache) et son badge, repris sur ses slides
 (« TODAY · 1/2 »). Un emplacement sans événement ne produit pas de fichier : NovoDS ne trouve rien et passe
 (réglage `emptySlot: 'summary'` dans config.js pour y copier le sommaire à la place). Un sommaire sans événement
@@ -34,6 +37,7 @@ annonce le prochain rendez-vous.
 | `<campus>/today/summary`, `today/1` … `8` | séquence « Aujourd'hui » : sommaire (heure en grand), puis une slide par événement |
 | `<campus>/week/summary`, `week/1` … `8` | « Cette semaine » : agenda en colonnes, puis les événements des jours suivants |
 | `<campus>/next-week/summary`, `next-week/1` … `8` | « La semaine prochaine » : liste, puis les événements |
+| `<campus>/textile-lab`, `fab-lab` | ateliers permanents (gabarit « lab », lilas) : photo, machines FR/EN, QR d'inscription ; à compléter dans `announcements` de config.js |
 | `<campus>/ai-workshops` | exemple de vue thématique (sommaire seul) |
 | `<campus>/brown-bag` | annonce permanente : toujours la prochaine séance ; bascule sur la suivante dès que la précédente est terminée |
 | `<campus>/events/…` | toutes les slides d'événement à venir (couleur par catégorie), pour les collègues |

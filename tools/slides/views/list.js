@@ -202,7 +202,7 @@ function render({ view, campus, events, from, to, page = 1, pages = 1, next, T, 
   const lang = view.lang || 'fr';
   const W = config.width;
   const H = config.height;
-  let body = background(config, C[view.color || 'blue'][0]);
+  let body = background(config, view.color === 'lab' ? C.labBackground : C[view.color || 'blue'][0]);
   body += header({ view, campus, from, to, page, pages, T, config, lang });
   const campusLabel = config.campuses[campus].label[lang];
 
