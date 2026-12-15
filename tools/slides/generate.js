@@ -10,6 +10,7 @@
 //
 // --editable : ajoute des SVG avec du vrai texte (polices déclarées) à retoucher dans Illustrator.
 const fs = require('fs');
+const crypto = require('crypto');
 const os = require('os');
 const path = require('path');
 const config = require('./config');
@@ -88,7 +89,7 @@ async function main() {
   for (const e of all) if (e.source === 'recurring') e.labelOverride = 'Meeting';
 
   // Contrôles à la source, sur tous les événements Eventbrite à venir (pas seulement ceux affichés)
-  for (const e of all.filter((e) => e.source === 'eventbrite' && e.end > now)) {
+  for (const e of all.filter((e) => e.source === 'eventbrite' && e.end > today)) {
     if (e.duplicates) report.add({ code: 'doublon', event: e });
     if (e.campusGuessed) report.add({ code: 'campus', event: e });
     for (const [field, text, key] of [['titre', e.rawTitle, 'display'], ['résumé', e.summary, 'sans']]) {
@@ -100,6 +101,9 @@ async function main() {
   fs.mkdirSync(outDir, { recursive: true });
   const index = { generated: new Date().toISOString(), date: today.toISOString().slice(0, 10), slides: [] };
 
+  // Empreinte du contenu des slides : le workflow ne redéploie que si elle change
+  const hash = crypto.createHash('sha256');
+
   async function write(rel, render, meta) {
     const file = path.join(outDir, rel);
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -107,6 +111,7 @@ async function main() {
     const { svg, title } = await render(T);
     current = null;
     fs.writeFileSync(`${file}.svg`, svg);
+    hash.update(rel).update(svg);
     if (png) fs.writeFileSync(`${file}.png`, renderPng(svg, config.width));
     if (TE) fs.writeFileSync(`${file}.editable.svg`, (await render(TE)).svg);
     const { event, ...info } = meta;
@@ -137,6 +142,10 @@ async function main() {
       const list = inPeriod(from, to);
       const next = nextAfter(to);
       const dir = `${campus}/${seq.id}`;
+      if (config.emptySummary !== 'next' && !list.some((e) => e.end > today)) {
+        console.log(`[slides] ${dir} : aucun événement à venir, séquence non générée`);
+        continue;
+      }
       const summaryView = seq.summary === 'week' ? weekView : listView;
       const pages = seq.summary === 'week' ? [list] : paginate(list, config.maxPerSlide);
       for (const [i, events] of pages.entries()) {
@@ -147,7 +156,8 @@ async function main() {
         );
       }
       const first = seq.events === 'after-today' ? addDays(today, 1) : from;
-      const own = list.filter((e) => e.source === 'eventbrite' && e.end > now && e.start >= first).slice(0, seq.slots);
+      // end > today (et non now) : un événement garde sa slide toute la journée, pas de redéploiement à chaque fin d'atelier
+      const own = list.filter((e) => e.source === 'eventbrite' && e.end > today && e.start >= first).slice(0, seq.slots);
       for (let slot = 1; slot <= seq.slots; slot++) {
         const e = own[slot - 1];
         if (e) {
@@ -212,7 +222,7 @@ async function main() {
     // 3. Toutes les slides d'événement à venir, couleur par catégorie (pour les collègues, hors séquences)
     if (wanted && !wanted.includes('events')) continue;
     const upcoming = all.filter(
-      (e) => e.source === 'eventbrite' && e.campus === campus && e.end > now && e.start < addDays(today, days)
+      (e) => e.source === 'eventbrite' && e.campus === campus && e.end > today && e.start < addDays(today, days)
     );
     for (const e of upcoming) {
       const stamp = `${e.start.toISOString().slice(0, 10)}-${e.start.toISOString().slice(11, 16).replace(':', '')}`;
@@ -230,6 +240,7 @@ async function main() {
     }
   }
 
+  index.hash = hash.digest('hex');
   fs.writeFileSync(path.join(outDir, 'index.json'), JSON.stringify(index, null, 2));
   const problems = reporting.write(report, outDir, { date: index.date });
   fs.writeFileSync(path.join(outDir, 'index.html'), gallery(index));

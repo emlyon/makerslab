@@ -5,7 +5,10 @@ on:
     branches:
       - master
   schedule:
-    - cron: '0 2 * * *'
+    # Toutes les 3 heures, à h17 : GitHub retarde (parfois de plusieurs heures) les tâches planifiées,
+    # surtout à l'heure pile. Avec plusieurs créneaux, l'un passe tôt le matin ; on ne redéploie
+    # que si les données ou les slides ont changé.
+    - cron: '17 */3 * * *'
   workflow_dispatch:
 
 permissions:
@@ -63,6 +66,11 @@ jobs:
         continue-on-error: true
         run: npm run slides -- --events=${{ runner.temp }}/pages-build/data/events.json --out=${{ runner.temp }}/slides
 
+      - name: Detect slides changes
+        id: slides_diff
+        if: steps.slides.outcome == 'success'
+        run: node tools/slides/changed.js ${{ runner.temp }}/slides
+
       - name: Report event problems
         if: steps.slides.outcome == 'success'
         run: node tools/slides/notify.js ${{ runner.temp }}/slides
@@ -81,9 +89,9 @@ jobs:
           else
             echo "source_changed=false" >> "$GITHUB_OUTPUT"
           fi
-          # Les slides d'affichage dynamique dépendent de la date : on republie à chaque exécution,
-          # même sans changement de données.
-          if [ "${{ steps.slides.outcome }}" = "success" ]; then
+          # Les slides d'affichage dynamique dépendent de la date : on republie dès qu'elles diffèrent
+          # de celles en ligne, même sans changement de données.
+          if [ "${{ steps.slides_diff.outputs.changed }}" = "true" ]; then
             echo "slides_due=true" >> "$GITHUB_OUTPUT"
           else
             echo "slides_due=false" >> "$GITHUB_OUTPUT"

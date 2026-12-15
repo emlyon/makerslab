@@ -28,8 +28,9 @@ lilas = ateliers permanents, fond neutre du makers' lab (#000063 à 10 %) = vues
 
 URLs stables pour NovoDS : chaque séquence a sa couleur (rose, bleu, pistache) et son badge, repris sur ses slides
 (« TODAY · 1/2 »). Un emplacement sans événement ne produit pas de fichier : NovoDS ne trouve rien et passe
-(réglage `emptySlot: 'summary'` dans config.js pour y copier le sommaire à la place). Un sommaire sans événement
-annonce le prochain rendez-vous.
+(réglage `emptySlot: 'summary'` dans config.js pour y copier le sommaire à la place). Une séquence sans événement à venir
+n'est pas générée du tout, sommaire compris : les annonces permanentes occupent l'écran
+(réglage `emptySummary: 'next'` pour afficher « Pas d'atelier » et le prochain rendez-vous).
 
 
 | Fichier | Contenu |
@@ -96,3 +97,12 @@ Dans le workflow quotidien (`Pages Data Refresh`), `tools/slides/notify.js` tien
 « Affichage dynamique : problèmes à corriger dans Eventbrite » : créée au premier problème, commentée quand il en apparaît
 de nouveaux, fermée automatiquement quand tout est corrigé. L'application GitHub de Slack relaie les issues ;
 pour voir aussi les commentaires : `/github subscribe emlyon/makerslab comments` dans le canal.
+
+## Quand les slides sont-elles mises à jour ?
+
+Le workflow `Pages Data Refresh` tourne toutes les 3 heures (à h17 UTC). GitHub ne garantit pas l'heure des tâches
+planifiées : elles partent souvent avec plusieurs heures de retard, d'où plusieurs créneaux par jour. Les slides sont
+calculées pour la date et l'heure de Paris au moment de l'exécution ; `index.json` contient une empreinte de leur
+contenu et le site n'est redéployé que si elle change (ou si les données du site changent). En pratique :
+une mise à jour peu après minuit pour la nouvelle journée, et dès qu'un événement est ajouté ou modifié dans Eventbrite.
+Un événement du jour garde sa slide jusqu'au soir ; le Brown Bag passe à la séance suivante dès la fin de la précédente.
