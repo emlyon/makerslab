@@ -156,10 +156,49 @@ module.exports = {
       id: 'ai-workshops',
       range: 'upcoming',
       lang: 'en',
-      color: 'lilac',
+      color: 'lab', // fond neutre du makers' lab : le lilas est réservé aux ateliers permanents
       filter: (e) => e.category === 'ai',
       maxDays: 28,
       title: { fr: 'Les prochains ateliers IA', en: 'Upcoming AI workshops' }
+    }
+  ],
+
+  // Offres permanentes (gabarit « lab ») : <campus>/<id>.png, toujours publiées.
+  // Bilingues : français en premier, anglais en dessous. QR code régénéré en vectoriel depuis `url`.
+  announcements: [
+    {
+      id: 'textile-lab',
+      template: 'lab',
+      color: 'lilac', // couleur des ateliers permanents
+      campus: 'lyon',
+      kicker: { fr: 'Formations hebdomadaires', en: 'Weekly courses' },
+      title: 'Textile lab',
+      image: 'textile-lab.jpg',
+      items: [
+        { fr: 'Brodeuse numérique', en: 'Embroidery machine' },
+        { fr: 'Plotter de découpe & presse à chaud', en: 'Cutting plotter & hot press' },
+        { fr: 'Machine à coudre', en: 'Sewing machine' }
+      ],
+      note: { en: 'English speakers welcome!' },
+      cta: { fr: 'Inscription', en: 'Register' },
+      url: 'https://www.eventbrite.com/cc/textile-lab-lyon-3994143'
+    },
+    {
+      id: 'fab-lab',
+      template: 'lab',
+      color: 'lilac', // couleur des ateliers permanents
+      campus: 'lyon',
+      kicker: { fr: 'Formations hebdomadaires', en: 'Weekly courses' },
+      title: 'Fabrication',
+      image: 'fab-lab.jpg',
+      items: [
+        { fr: 'Conception 2D & 3D', en: '2D & 3D design' },
+        { fr: 'Découpe laser', en: 'Laser cutting' },
+        { fr: 'Impression 3D', en: '3D printing' }
+      ],
+      note: { en: 'English speakers welcome!' },
+      cta: { fr: 'Inscription', en: 'Register' },
+      url: 'https://www.eventbrite.com/cc/digital-fabrication-lyon-4882591'
     }
   ],
 

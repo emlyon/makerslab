@@ -20,6 +20,7 @@ const listView = require('./views/list');
 const weekView = require('./views/week');
 const eventView = require('./views/event');
 const brownbagView = require('./views/brownbag');
+const labView = require('./views/lab');
 const reporting = require('./lib/report');
 
 const repoRoot = path.resolve(__dirname, '../..');
@@ -197,6 +198,14 @@ async function main() {
           id: next.id,
           start: next.start.toISOString().slice(0, 16)
         });
+      }
+    }
+
+    // Offres permanentes (Textile lab, Fabrication…)
+    if (!wanted || wanted.includes('announcements')) {
+      for (const a of (config.announcements || []).filter((a) => a.campus === campus)) {
+        const view = { lab: labView }[a.template];
+        await write(`${campus}/${a.id}`, (t) => view.render({ announcement: a, T: t, config }), { campus, type: 'annonce', id: a.id });
       }
     }
 
