@@ -46,9 +46,9 @@ async function main() {
     'Embroidery machine training',
     'Sewing machine training'
   ];
-  
+
   const filteredEvents = events.filter(event => 
-    !excludedTitles.includes(event.name.text)
+    !excludedTitles.includes(event.name.text) || event.name.text.toLowerCase().includes("staff")
   );
   
   // Generate HTML files for each event
