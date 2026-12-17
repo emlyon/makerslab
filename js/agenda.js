@@ -3,8 +3,9 @@ const pageLanguage = document.documentElement.lang;
 
 async function main() {
   try {
-    const events = await fetchEvents();
-    const presentOrFutureEvents = events.filter((event) => new Date(event.end.local) >= new Date());
+    let events = await fetchEvents();
+    events = publicEvents(events);
+    events = presentOrFutureEvents(events);
     appendEvents(presentOrFutureEvents);
     equalizeCardsHeight();
   } catch (error) {
@@ -22,6 +23,14 @@ async function fetchEvents() {
     console.error('Error fetching events:', error);
     throw error;
   }
+}
+
+function publicEvents(events) {
+  return events.filter((event) => !event.name.text.toLowerCase().includes("staff"));
+}
+
+function presentOrFutureEvents(events) {
+  return events.filter((event) => new Date(event.end.local) >= new Date());
 }
 
 // Create event card
