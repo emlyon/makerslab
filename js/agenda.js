@@ -6,7 +6,7 @@ async function main() {
     let events = await fetchEvents();
     events = publicEvents(events);
     events = presentOrFutureEvents(events);
-    appendEvents(presentOrFutureEvents);
+    appendEvents(events);
     equalizeCardsHeight();
   } catch (error) {
     console.error('Error in main function:', error);
